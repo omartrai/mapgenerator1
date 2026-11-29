@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { LuMaximize2 } from "react-icons/lu";
 import { usePosterContext } from "./PosterContext";
 import AdUnit from "@/shared/ui/AdUnit";
 import { AD_SLOT_SIDEBAR, ADS_SIDEBAR_ENABLED } from "@/core/config";
@@ -70,9 +71,11 @@ interface PreviewPanelProps {
   sidePanel?: ReactNode;
   /** Extra content rendered under the poster (e.g. view toggles). */
   belowPoster?: ReactNode;
+  /** Phones: shows a button that opens the poster full screen. */
+  onExpand?: () => void;
 }
 
-export default function PreviewPanel({ sidePanel, belowPoster }: PreviewPanelProps = {}) {
+export default function PreviewPanel({ sidePanel, belowPoster, onExpand }: PreviewPanelProps = {}) {
   const { t, language } = useLanguage();
   const { state, dispatch, effectiveTheme, mapStyle, mapRef } =
     usePosterContext();
@@ -682,6 +685,17 @@ export default function PreviewPanel({ sidePanel, belowPoster }: PreviewPanelPro
             )}
           </div>
         </div>
+        {onExpand ? (
+          <button
+            type="button"
+            className="poster-expand-btn"
+            onClick={onExpand}
+            aria-label={t("mobile.viewPoster")}
+          >
+            <LuMaximize2 aria-hidden="true" />
+            <span>{t("mobile.viewPoster")}</span>
+          </button>
+        ) : null}
       </div>
 
       {belowPoster}

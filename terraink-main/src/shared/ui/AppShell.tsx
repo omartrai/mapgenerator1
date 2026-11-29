@@ -1,3 +1,4 @@
+import { LuX } from "react-icons/lu";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { onCloseSettingsPanel, onOpenSettingsTab, revealAfterTabChange } from "@/shared/ui/settingsTabs";
 import { usePosterContext } from "@/features/poster/ui/PosterContext";
@@ -149,6 +150,7 @@ export default function AppShell({
   const [mobileLocationRowVisible, setMobileLocationRowVisible] =
     useState(initialTab === "location");
   const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [posterFocus, setPosterFocus] = useState(false);
   const shellRef = useRef<HTMLDivElement | null>(null);
   usePhoneStage(shellRef, isMobileViewport);
 
@@ -208,8 +210,20 @@ export default function AppShell({
     return () => mediaQuery.removeEventListener("change", syncViewport);
   }, []);
 
+  // Full view: Escape closes it, and leaving the phone layout ends it.
   useEffect(() => {
-    if (!mobileDrawerOpen) {
+    if (!posterFocus) return undefined;
+    if (!isMobileViewport) {
+      setPosterFocus(false);
+      return undefined;
+    }
+    const escape = (event: KeyboardEvent) => event.key === "Escape" && setPosterFocus(false);
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [posterFocus, isMobileViewport]);
+
+  useEffect(() => {
+    if (!mobileDrawerOpen && !posterFocus) {
       return;
     }
 
@@ -229,7 +243,7 @@ export default function AppShell({
       document.body.style.overscrollBehavior = previousBodyOverscroll;
       document.documentElement.style.overscrollBehavior = previousHtmlOverscroll;
     };
-  }, [mobileDrawerOpen]);
+  }, [mobileDrawerOpen, posterFocus]);
 
   const handleMobileTabChange = (tab: MobileTab) => {
     if (tab === "location") {
@@ -319,6 +333,7 @@ export default function AppShell({
       data-desktop-tab={desktopTab}
       data-drawer-open={isMobileViewport && mobileDrawerOpen ? "true" : undefined}
       data-route-poster={isRoutePoster ? "true" : undefined}
+      data-poster-focus={posterFocus ? "true" : undefined}
       style={style}
       {...dataAttributes}
     >
@@ -400,7 +415,28 @@ export default function AppShell({
         </div>
       </div>
 
-      <PreviewPanel sidePanel={sidePanel} belowPoster={belowPoster} />
+      <PreviewPanel
+        sidePanel={sidePanel}
+        belowPoster={belowPoster}
+        onExpand={
+          isMobileViewport
+            ? () => {
+                setMobileDrawerOpen(false);
+                setPosterFocus(true);
+              }
+            : undefined
+        }
+      />
+      {posterFocus ? (
+        <button
+          type="button"
+          className="poster-focus-close"
+          onClick={() => setPosterFocus(false)}
+          aria-label={t("mobile.closePoster")}
+        >
+          <LuX aria-hidden="true" />
+        </button>
+      ) : null}
 
       {mobileDrawerOpen ? (
         <SettingsDrawer
