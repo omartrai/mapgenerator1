@@ -5164,3 +5164,90 @@ body:has(.store-page) {
     transform: translateY(-50%);
   }
 }
+
+/* ── Phones, studio panel: more room for the options. While a panel is open
+   the shop header steps aside (the poster takes its place at the top), the
+   panel is taller, its heading is one compact block, the next-step button
+   stays pinned at its bottom, and all the tabs fit on screen. ── */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  .app-shell.app-shell[data-store-studio] {
+    --sheet-h: min(54dvh, 470px);
+  }
+
+  .app-shell.app-shell[data-store-studio] .mobile-drawer-sheet:not(.is-expanded) {
+    height: var(--sheet-h) !important;
+  }
+
+  .app-shell.app-shell[data-store-studio][data-drawer-open] {
+    --drawer-free: calc(
+      100dvh - var(--sheet-h) - 66px - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px)
+    );
+  }
+
+  .app-shell.app-shell[data-store-studio][data-drawer-open] .store-header {
+    visibility: hidden !important;
+  }
+
+  .app-shell.app-shell[data-store-studio][data-drawer-open] > .preview-panel .poster-viewport {
+    top: env(safe-area-inset-top, 0px) !important;
+  }
+
+  /* Compact heading: step count and title, no hint line. */
+  .app-shell.app-shell[data-store-studio] .mobile-drawer .studio-step {
+    margin-bottom: 10px !important;
+    padding-bottom: 0 !important;
+    border-bottom: 0 !important;
+  }
+
+  .app-shell.app-shell[data-store-studio] .mobile-drawer .studio-step__eyebrow {
+    margin: 0 0 2px !important;
+    font-size: 0.66rem !important;
+  }
+
+  .app-shell.app-shell.app-shell[data-store-studio] .mobile-drawer .studio-step__title {
+    margin: 0 !important;
+    font-size: 1.3rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .app-shell.app-shell[data-store-studio] .mobile-drawer .studio-step__hint {
+    display: none !important;
+  }
+
+  /* "Hidden" overflow made the panel its own scroller, so the next-step
+     button scrolled away; clip keeps it pinned to the panel's bottom. */
+  .app-shell.app-shell[data-store-studio] .mobile-drawer .settings-panel {
+    overflow: clip !important;
+  }
+
+  .app-shell.app-shell.app-shell[data-store-studio] .mobile-drawer .studio-steps-nav {
+    bottom: -18px !important;
+    margin: 12px -16px 0 !important;
+    padding: 10px 16px 14px !important;
+    border-top: 1px solid #ecebe6;
+  }
+
+  /* Seven tabs share the width, so none scrolls out of sight. */
+  .app-shell.app-shell[data-store-studio] .mobile-nav-tabs {
+    display: flex !important;
+    width: 100% !important;
+  }
+
+  .app-shell.app-shell.app-shell[data-store-studio] .mobile-nav-tab {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    padding-inline: 1px !important;
+  }
+
+  .app-shell.app-shell.app-shell[data-store-studio] .mobile-nav-label {
+    font-size: 0.62rem !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+    text-align: center;
+  }
+
+  .app-shell.app-shell[data-store-studio] .mobile-nav-scroll-container {
+    overflow-x: hidden !important;
+  }
+}
