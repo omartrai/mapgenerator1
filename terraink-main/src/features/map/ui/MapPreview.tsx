@@ -108,6 +108,9 @@ export default function MapPreview({
 }: MapPreviewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const isSyncing = useRef(false);
+  // map.resize() fires move events without moving anything; feeding them back
+  // would re-read the same zoom at the new width and drift the map out.
+  const isResizing = useRef(false);
   const hasMountedStyleRef = useRef(false);
   const prevStyleRef = useRef<StyleSpecification | null>(null);
   const onMoveEndRef = useRef(onMoveEnd);
@@ -131,12 +134,12 @@ export default function MapPreview({
     mapRef.current = map;
 
     map.on("moveend", () => {
-      if (isSyncing.current) return;
+      if (isSyncing.current || isResizing.current) return;
       const currentCenter = map.getCenter();
       onMoveEndRef.current?.([currentCenter.lng, currentCenter.lat], map.getZoom());
     });
     map.on("move", () => {
-      if (isSyncing.current) return;
+      if (isSyncing.current || isResizing.current) return;
       const currentCenter = map.getCenter();
       onMoveRef.current?.([currentCenter.lng, currentCenter.lat], map.getZoom());
     });
@@ -147,7 +150,12 @@ export default function MapPreview({
     // blank.  This observer ensures the map repaints once the real
     // dimensions are known.
     const resizeObserver = new ResizeObserver(() => {
-      map.resize();
+      isResizing.current = true;
+      try {
+        map.resize();
+      } finally {
+        isResizing.current = false;
+      }
     });
     resizeObserver.observe(containerRef.current);
 
