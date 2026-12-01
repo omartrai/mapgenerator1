@@ -222,6 +222,38 @@ export default function AppShell({
     return () => document.removeEventListener("keydown", escape);
   }, [posterFocus, isMobileViewport]);
 
+  // Full view: scale the poster frame up to fill the screen. Its real size
+  // never changes, so the map keeps its zoom and the place it shows.
+  useEffect(() => {
+    const frame = shellRef.current?.querySelector<HTMLElement>(".preview-panel .poster-frame");
+    if (!posterFocus || !frame) return undefined;
+
+    let raf = 0;
+    const fit = () => {
+      frame.style.transform = "";
+      const rect = frame.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const top = 64;
+      const bottom = 32;
+      const room = window.innerHeight - top - bottom;
+      const scale = Math.min((window.innerWidth - 24) / rect.width, room / rect.height);
+      const dx = window.innerWidth / 2 - (rect.left + rect.width / 2);
+      const dy = top + room / 2 - (rect.top + rect.height / 2);
+      frame.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+    };
+    // Let the drawer close and the poster settle before measuring.
+    const timer = window.setTimeout(() => {
+      raf = window.requestAnimationFrame(fit);
+    }, 80);
+    window.addEventListener("resize", fit);
+    return () => {
+      window.clearTimeout(timer);
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("resize", fit);
+      frame.style.transform = "";
+    };
+  }, [posterFocus]);
+
   useEffect(() => {
     if (!mobileDrawerOpen && !posterFocus) {
       return;
@@ -427,6 +459,7 @@ export default function AppShell({
             : undefined
         }
       />
+      {posterFocus ? <div className="poster-focus-backdrop" aria-hidden="true" onClick={() => setPosterFocus(false)} /> : null}
       {posterFocus ? (
         <button
           type="button"
