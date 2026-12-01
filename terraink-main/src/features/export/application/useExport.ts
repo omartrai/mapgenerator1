@@ -145,7 +145,11 @@ export function useExport() {
    * given pixel size, matching the live preview framing.
    */
   const renderPosterCanvas = useCallback(
-    async (width: number, height: number): Promise<HTMLCanvasElement> => {
+    async (
+      width: number,
+      height: number,
+      options: { fromScreen?: boolean } = {},
+    ): Promise<HTMLCanvasElement> => {
       const map = mapRef.current;
       if (!map) throw new Error("Map is not ready.");
 
@@ -179,12 +183,12 @@ export function useExport() {
             markerScaleY: undefined,
             markerSizeScale: undefined,
           }
-        : await captureMapAsCanvas(map, width, height);
+        : await captureMapAsCanvas(map, width, height, options);
       const withOverlays = hasVisibleOverlays && !sky;
       // Two cities: a snapshot of the second map, the same size as the first.
       const twinLayout = !sky && getPosterLayout(form.posterLayout).twin;
       if (twinLayout && !twinMapRef.current) throw new Error("Map is not ready.");
-      const twinMap = twinLayout ? (await captureMapAsCanvas(twinMapRef.current!, width, height)).canvas : null;
+      const twinMap = twinLayout ? (await captureMapAsCanvas(twinMapRef.current!, width, height, options)).canvas : null;
       const twinText = sky ? null : twinTextFromForm(form, form.displayCity || form.location || "", form.displayCountry || "");
       // Where & when: the night sky of the date, in its own circle.
       const vennText = sky ? null : vennTextFromForm(form, form.displayCity || form.location || "", form.displayCountry || "", language);

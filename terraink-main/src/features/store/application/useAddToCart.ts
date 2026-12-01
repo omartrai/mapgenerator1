@@ -30,6 +30,7 @@ export function useAddToCart() {
       const canvas = await renderPosterCanvas(
         Math.round(widthCm * scale),
         Math.round(heightCm * scale),
+        { fromScreen: true },
       );
       const previewDataUrl = canvas.toDataURL("image/jpeg", 0.86);
       const existing = editingItemId ? cart.find((item) => item.id === editingItemId) : null;

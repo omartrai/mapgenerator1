@@ -23,6 +23,7 @@ export async function captureMapAsCanvas(
   map: MaplibreMap,
   exportWidth: number,
   exportHeight: number,
+  options: { fromScreen?: boolean } = {},
 ): Promise<CapturedMapResult> {
   await waitForMapIdle(map);
 
@@ -40,6 +41,23 @@ export async function captureMapAsCanvas(
     markerScaleY,
     markerSizeScale,
   } = resolveExportRenderParams(map, exportWidth, exportHeight);
+
+  // Previews (cart thumbnails): the map on screen already shows this exact
+  // view in high resolution, so copy it instead of drawing a second map —
+  // that redraw froze phones for seconds. Print files still redraw.
+  const liveCanvas = map.getCanvas();
+  if (options.fromScreen && liveCanvas.width >= exportWidth * 0.75 && liveCanvas.height >= exportHeight * 0.75) {
+    const canvas = document.createElement("canvas");
+    canvas.width = exportWidth;
+    canvas.height = exportHeight;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(liveCanvas, 0, 0, exportWidth, exportHeight);
+      return { canvas, markerProjection, markerScaleX, markerScaleY, markerSizeScale };
+    }
+  }
 
   const offscreenContainer = createOffscreenContainer(renderWidth, renderHeight);
   document.body.appendChild(offscreenContainer);
