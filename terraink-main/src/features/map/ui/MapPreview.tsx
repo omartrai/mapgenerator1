@@ -92,6 +92,22 @@ interface MapPreviewProps {
  * - Syncs controlled style/center/zoom from form state.
  * - Exposes full map instance via a shared ref for export/controls.
  */
+/**
+ * The preview map is laid out several times larger than it is shown (overzoom)
+ * and scaled down with CSS. At full device resolution that is a 4096 px WebGL
+ * canvas per map (12+ megapixels, two for "Two cities"), which exhausts the GPU
+ * on modest laptops: the browser then blanks parts of the page. The poster is
+ * shown at well under 1000 px, so a 2048 px buffer looks the same.
+ */
+const MAX_PREVIEW_BUFFER_PX = 2048;
+
+function previewPixelRatio(element: HTMLElement): number {
+  const longSide = Math.max(element.clientWidth, element.clientHeight);
+  const device = window.devicePixelRatio || 1;
+  if (!longSide) return device;
+  return Math.min(device, MAX_PREVIEW_BUFFER_PX / longSide);
+}
+
 export default function MapPreview({
   style,
   center,
@@ -129,6 +145,7 @@ export default function MapPreview({
       interactive: false,
       attributionControl: false,
       canvasContextAttributes: { preserveDrawingBuffer: true },
+      pixelRatio: previewPixelRatio(containerRef.current),
     });
 
     mapRef.current = map;
@@ -152,6 +169,11 @@ export default function MapPreview({
     const resizeObserver = new ResizeObserver(() => {
       isResizing.current = true;
       try {
+        const element = containerRef.current;
+        if (element) {
+          const ratio = previewPixelRatio(element);
+          if (Math.abs(ratio - map.getPixelRatio()) > 0.01) map.setPixelRatio(ratio);
+        }
         map.resize();
       } finally {
         isResizing.current = false;
