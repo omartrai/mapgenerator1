@@ -1,13 +1,11 @@
 import { useCallback } from "react";
-import { usePosterContext } from "@/features/poster/ui/PosterContext";
+import { DEFAULT_FORM, usePosterContext } from "@/features/poster/ui/PosterContext";
+import { usePosterStyles } from "@/features/poster/application/usePosterStyles";
 import { parseLocalDateTime } from "@/features/sky/domain/astronomy";
 import { defaultSkyTime, isSkyPoster } from "./skyOptions";
 import { useActivityPoster } from "@/features/routes/application/useActivityPoster";
 import { isSportLayout, isTrailLayout } from "@/features/poster/domain/posterLayout";
 import { toSkyShape, type SkyShape } from "@/features/sky/domain/chart";
-
-/** Layouts made for a sky chart only (see SHAPE_LOOKS). */
-const SKY_ONLY_LAYOUTS = new Set(["nursery", "starlit"]);
 
 /** Chart shapes that come with their own text layout and colours. */
 const SHAPE_LOOKS: Partial<Record<SkyShape, { layout: string; theme: string; showCountry: boolean }>> = {
@@ -39,6 +37,44 @@ export function skyCoordsLabel(skyTime: string, coordinates: string, language: s
 
 export type PosterKind = "map" | "sky" | "sport" | "trail";
 
+/**
+ * The look of a fresh poster (colours aside, which come from the default
+ * theme): layout, shape, fonts, which texts and layers show, sky options.
+ * The place, the size and what the customer typed are not part of it.
+ */
+const DEFAULT_LOOK = {
+  fontFamily: DEFAULT_FORM.fontFamily,
+  posterLayout: DEFAULT_FORM.posterLayout,
+  mapShape: DEFAULT_FORM.mapShape,
+  posterStyle: "classic",
+  showPosterText: DEFAULT_FORM.showPosterText,
+  messageSize: DEFAULT_FORM.messageSize,
+  messageFont: DEFAULT_FORM.messageFont,
+  messageStyle: DEFAULT_FORM.messageStyle,
+  showCity: DEFAULT_FORM.showCity,
+  showDivider: DEFAULT_FORM.showDivider,
+  showCountry: DEFAULT_FORM.showCountry,
+  showCoordinates: DEFAULT_FORM.showCoordinates,
+  showMessage: DEFAULT_FORM.showMessage,
+  includeLandcover: DEFAULT_FORM.includeLandcover,
+  includeBuildings: DEFAULT_FORM.includeBuildings,
+  includeWater: DEFAULT_FORM.includeWater,
+  includeParks: DEFAULT_FORM.includeParks,
+  includeAeroway: DEFAULT_FORM.includeAeroway,
+  includeRail: DEFAULT_FORM.includeRail,
+  includeRoads: DEFAULT_FORM.includeRoads,
+  includeRoadPath: DEFAULT_FORM.includeRoadPath,
+  includeRoadMinorLow: DEFAULT_FORM.includeRoadMinorLow,
+  includeRoadOutline: DEFAULT_FORM.includeRoadOutline,
+  showMarkers: DEFAULT_FORM.showMarkers,
+  showRoutes: DEFAULT_FORM.showRoutes,
+  showContours: false,
+  skyLines: DEFAULT_FORM.skyLines,
+  skyGrid: DEFAULT_FORM.skyGrid,
+  skyMilkyWay: DEFAULT_FORM.skyMilkyWay,
+  skyShape: DEFAULT_FORM.skyShape,
+};
+
 const BORN: Record<string, string> = { en: "Born", fr: "Né(e) le", ar: "وُلد في" };
 
 /**
@@ -69,7 +105,8 @@ export function skyDetailsLabel(
 export function useSkyPoster() {
   const { state, dispatch } = usePosterContext();
   const { form } = state;
-  const { applyDesign, leaveSport } = useActivityPoster();
+  const { applyDesign } = useActivityPoster();
+  const { leavePhoto } = usePosterStyles();
   const set = useCallback(
     (name: string, value: string | boolean) => dispatch({ type: "SET_FIELD", name, value }),
     [dispatch],
@@ -84,22 +121,26 @@ export function useSkyPoster() {
         ? "trail"
         : "map";
 
+  // Each poster type starts from its own default look, whatever the
+  // previous type was dressed in (heart, two cities, baby sky, trail…).
   const setKind = useCallback(
     (next: PosterKind) => {
       if (next === kind) return;
+      // Drop what a ready style added: its red heart pin and preset message.
+      leavePhoto();
       if (next === "sport") return applyDesign("race");
       if (next === "trail") return applyDesign("topo");
-      if (kind === "sport" || kind === "trail") leaveSport();
-      if (next === "sky" && !form.skyTime) set("skyTime", defaultSkyTime());
-      // Back to a map from a sky whose shape brought its own layout (baby,
-      // watercolour): start again from the classic map layout.
-      if (next === "map" && kind === "sky" && SKY_ONLY_LAYOUTS.has(form.posterLayout ?? "")) {
-        set("posterLayout", "classic");
-        set("showCountry", true);
-      }
-      set("posterKind", next === "sky" ? "sky" : "map");
+      dispatch({ type: "SET_THEME", themeId: DEFAULT_FORM.theme });
+      dispatch({
+        type: "SET_FORM_FIELDS",
+        fields: {
+          ...DEFAULT_LOOK,
+          posterKind: next === "sky" ? "sky" : "map",
+          ...(next === "sky" && !form.skyTime ? { skyTime: defaultSkyTime() } : {}),
+        },
+      });
     },
-    [applyDesign, form.posterLayout, form.skyTime, kind, leaveSport, set],
+    [applyDesign, dispatch, form.skyTime, kind, leavePhoto],
   );
 
   const setTime = useCallback((time: string) => set("skyTime", time), [set]);
