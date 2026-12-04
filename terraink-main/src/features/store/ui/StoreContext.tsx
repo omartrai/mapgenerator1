@@ -20,10 +20,14 @@ import type { CartItem, LastOrderRef } from "../domain/cart";
 
 export type StudioScene = "studio" | "wall";
 
-/** When set, the studio is generating print files for an existing order. */
+/**
+ * When set, the studio is in admin mode: generating print files for an
+ * existing order, or (free) designing and downloading any poster.
+ */
 export interface AdminTask {
-  orderNumber: string;
-  itemId: string;
+  orderNumber?: string;
+  itemId?: string;
+  free?: boolean;
 }
 
 interface StoreContextValue {

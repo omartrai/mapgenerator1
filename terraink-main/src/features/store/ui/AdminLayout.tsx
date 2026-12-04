@@ -30,6 +30,7 @@ export default function AdminLayout({ children }: { children: (info: { storage: 
             <>
               <Link to="/admin" className="store-link">Orders</Link>
               <Link to="/admin/reviews" className="store-link">Reviews</Link>
+              <Link to="/create?admin=free" className="store-link">Map editor</Link>
             </>
           ) : null}
           <Link to="/" className="store-link">Shop</Link>

@@ -119,6 +119,17 @@ export default function StudioPage() {
     const itemId = search.get("item");
     const place = search.get("place")?.trim();
 
+    // /create?admin=free: the admin's free editor (design and download anything).
+    if (search.get("admin") === "free") {
+      if (!adminApi.hasSession()) {
+        navigate("/admin", { replace: true });
+        return;
+      }
+      store.setEditingItemId(null);
+      store.setAdminTask({ free: true });
+      return;
+    }
+
     if (place) {
       let cancelled = false;
       geocodeLocation(place)
@@ -230,7 +241,7 @@ export default function StudioPage() {
       sizeSection={<SizeFrameSection />}
       panelHeader={(tab, setTab) => <StudioStepHeader tab={tab} setTab={setTab} />}
       mobileBarExtra={<StudioViewToggle />}
-      panelFooter={(tab, setTab) => (adminTask ? null : <StudioStepFooter tab={tab} setTab={setTab} />)}
+      panelFooter={(tab, setTab) => (adminTask && !adminTask.free ? null : <StudioStepFooter tab={tab} setTab={setTab} />)}
       actionArea={({ isMobile }) =>
         adminTask ? (
           <AdminExportPanel task={adminTask} isMobile={isMobile} />
