@@ -50,15 +50,48 @@ export function usePosterStyles() {
     });
   }, [dispatch, form.latitude, form.longitude, state.markers]);
 
+  /** Messages that styles and designs put in by themselves (not typed by the customer). */
+  const presetMessages = useCallback(
+    () => [
+      t("style.preset.photo.message"),
+      t("style.preset.heart.message"),
+      t("twin.message"),
+      t("venn.message"),
+      t("activity.defaultMessage"),
+    ],
+    [t],
+  );
+
+  /** The red heart pins that the heart, photo and where & when styles add. */
+  const removeStylePins = useCallback(() => {
+    for (const marker of state.markers) {
+      if (marker.iconId === "heart" && marker.color === HEART_RED) {
+        dispatch({ type: "REMOVE_MARKER", markerId: marker.id });
+      }
+    }
+  }, [dispatch, state.markers]);
+
   const apply = useCallback(
     (id: PosterStyleId) => {
-      const base = { posterKind: "map", showPosterText: true, showMarkers: true };
-      const message = (fallback: string) => (form.customMessage?.trim() ? {} : { customMessage: fallback });
+      // Ready styles are city-map looks: no sport/trail route or contours left from before.
+      const base = { posterKind: "map", showPosterText: true, showMarkers: true, showRoutes: false, showContours: false };
+      // A message the customer typed stays; one set by another style or design is replaced.
+      const ownMessage = (form.customMessage?.trim() ?? "") !== "" && !presetMessages().includes(form.customMessage.trim());
+      const message = (fallback: string) => (ownMessage ? {} : { customMessage: fallback });
 
       if (id === "classic") {
+        // Back to a plain map: without the heart pin, heart shape or preset message of another style.
+        removeStylePins();
         dispatch({
           type: "SET_FORM_FIELDS",
-          fields: { ...base, ...ALL_LAYERS, posterLayout: "classic", mapShape: "none", posterStyle: "classic" },
+          fields: {
+            ...base,
+            ...ALL_LAYERS,
+            posterLayout: "classic",
+            mapShape: "none",
+            posterStyle: "classic",
+            ...(ownMessage ? {} : { customMessage: "" }),
+          },
         });
         return;
       }
@@ -163,7 +196,7 @@ export function usePosterStyles() {
       }
 
     },
-    [dispatch, form.customMessage, form.photoMono, form.twinLat, form.twinLon, form.theme, form.skyTime, form.vennNames, pinHeart, state.markers, t],
+    [dispatch, form.customMessage, form.photoMono, form.twinLat, form.twinLon, form.theme, form.skyTime, form.vennNames, pinHeart, presetMessages, removeStylePins, state.markers, t],
   );
 
   /**
@@ -171,20 +204,15 @@ export function usePosterStyles() {
    * pin, and its message if the customer kept it as is).
    */
   const leavePhoto = useCallback(() => {
-    for (const marker of state.markers) {
-      if (marker.iconId === "heart" && marker.color === HEART_RED) {
-        dispatch({ type: "REMOVE_MARKER", markerId: marker.id });
-      }
-    }
-    const presetMessages = [t("style.preset.photo.message"), t("style.preset.heart.message"), t("twin.message"), t("venn.message")];
+    removeStylePins();
     dispatch({
       type: "SET_FORM_FIELDS",
       fields: {
         posterStyle: "classic",
-        ...(presetMessages.includes(form.customMessage?.trim() ?? "") ? { customMessage: "" } : {}),
+        ...(presetMessages().includes(form.customMessage?.trim() ?? "") ? { customMessage: "" } : {}),
       },
     });
-  }, [dispatch, form.customMessage, state.markers, t]);
+  }, [dispatch, form.customMessage, presetMessages, removeStylePins]);
 
   const active = (form.posterStyle as PosterStyleId | undefined) ?? null;
   return { apply, active, leavePhoto };

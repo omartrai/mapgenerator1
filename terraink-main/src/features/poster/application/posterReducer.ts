@@ -539,8 +539,10 @@ export function posterReducer(
     }
 
     case "ADD_ROUTE":
+      // A newly added route is meant to be seen, even if routes were hidden.
       return {
         ...state,
+        form: { ...state.form, showRoutes: true },
         routes: [...state.routes, action.route],
       };
 

@@ -67,7 +67,8 @@ const DEFAULT_LOOK = {
   includeRoadMinorLow: DEFAULT_FORM.includeRoadMinorLow,
   includeRoadOutline: DEFAULT_FORM.includeRoadOutline,
   showMarkers: DEFAULT_FORM.showMarkers,
-  showRoutes: DEFAULT_FORM.showRoutes,
+  // City map and sky posters don't show a sport/trail route (GPX) left from before.
+  showRoutes: false,
   showContours: false,
   skyLines: DEFAULT_FORM.skyLines,
   skyGrid: DEFAULT_FORM.skyGrid,
