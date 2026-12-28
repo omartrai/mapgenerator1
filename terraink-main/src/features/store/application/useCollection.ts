@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { COLLECTION_ENABLED } from "@/core/config";
 import { collectionApi } from "@/core/services";
 import type { CollectionMockup, CollectionProduct } from "../domain/collection";
 
@@ -18,12 +19,13 @@ function loadList(): Promise<CollectionProduct[]> {
   return listPromise;
 }
 
-/** The ready-made collection (empty when the print partner isn't connected). */
+/** The ready-made collection (empty when hidden or the print partner isn't connected). */
 export function useCollection() {
   const [products, setProducts] = useState<CollectionProduct[]>([]);
-  const [status, setStatus] = useState<Status>("loading");
+  const [status, setStatus] = useState<Status>(COLLECTION_ENABLED ? "loading" : "ready");
 
   useEffect(() => {
+    if (!COLLECTION_ENABLED) return undefined;
     let active = true;
     loadList()
       .then((list) => {

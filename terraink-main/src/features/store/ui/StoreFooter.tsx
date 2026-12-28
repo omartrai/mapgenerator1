@@ -1,4 +1,5 @@
 import { LuInstagram } from "react-icons/lu";
+import { COLLECTION_ENABLED } from "@/core/config";
 import { Link } from "@/core/router/router";
 import BrandMark, { BrandWordmark } from "@/shared/ui/BrandMark";
 import { BUSINESS } from "../domain/business";
@@ -38,7 +39,7 @@ export default function StoreFooter() {
             <h3>{t("footer.shop")}</h3>
             <Link to="/create">{t("nav.design")}</Link>
             <Link to="/#designs">{t("grid.title")}</Link>
-            <Link to="/collection">{t("nav.collection")}</Link>
+            {COLLECTION_ENABLED ? <Link to="/collection">{t("nav.collection")}</Link> : null}
           </div>
           <div>
             <h3>{t("footer.help")}</h3>

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
-import { matchPath, useRouter } from "@/core/router/router";
+import { COLLECTION_ENABLED } from "@/core/config";
+import { matchPath, navigateTo, useRouter } from "@/core/router/router";
 import { useScrollReveal } from "@/shared/hooks/useScrollReveal";
 import StorefrontPage from "@/features/store/ui/StorefrontPage";
 import { useStoreText, type StoreTextKey } from "@/features/store/ui/storeText";
@@ -36,6 +37,12 @@ function PageFallback() {
   return <div className="page-fallback" aria-busy="true" />;
 }
 
+/** Sends old links to a hidden page to the editor. */
+function RedirectToEditor() {
+  useEffect(() => navigateTo("/create", { replace: true }), []);
+  return <PageFallback />;
+}
+
 /** Routes handled by a page (not the 404). */
 function isKnownPath(path: string): boolean {
   return (
@@ -65,6 +72,7 @@ export default function AppRouter() {
   else if (path === "/cart") page = <CartPage />;
   else if (path === "/checkout") page = <CheckoutPage />;
   else if ((params = matchPath("/order/:number", path))) page = <OrderConfirmationPage number={params.number} />;
+  else if (!COLLECTION_ENABLED && /^\/collection(\/|$)/.test(path)) page = <RedirectToEditor />;
   else if (path === "/collection") page = <CollectionPage />;
   else if ((params = matchPath("/collection/:id", path))) page = <CollectionProductPage id={Number(params.id)} />;
   else if (path === "/suivi") page = <TrackOrderPage />;

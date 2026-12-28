@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import LanguageFlag from "@/shared/ui/LanguageFlag";
 import { LuChevronDown, LuShoppingCart } from "react-icons/lu";
+import { COLLECTION_ENABLED } from "@/core/config";
 import { Link, useRouter } from "@/core/router/router";
 import BrandMark, { BrandWordmark } from "@/shared/ui/BrandMark";
 import { useLanguage, type AppLanguage } from "@/shared/i18n/LanguageContext";
@@ -15,7 +16,7 @@ const NAV: { to: string; label: StoreTextKey }[] = [
   { to: "/", label: "nav.home" },
   { to: "/create", label: "nav.design" },
   { to: "/#designs", label: "nav.designs" },
-  { to: "/collection", label: "nav.collection" },
+  ...(COLLECTION_ENABLED ? [{ to: "/collection", label: "nav.collection" as const }] : []),
   { to: "/#faq", label: "nav.faq" },
 ];
 

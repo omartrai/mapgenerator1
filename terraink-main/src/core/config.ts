@@ -13,6 +13,14 @@ export const MIN_DISTANCE_METERS = 100;
 export const MAX_DISTANCE_METERS = 20_000_000;
 export const DEFAULT_DISTANCE_METERS = 4_000;
 
+/* ── Shop ── */
+
+/**
+ * Ready-made art prints (/collection). Off: the shop sells only posters made
+ * in the editor, and collection links go there. Set to true to bring it back.
+ */
+export const COLLECTION_ENABLED: boolean = false;
+
 /* ── Map / MapLibre ── */
 
 /** Earth circumference at equator in meters. */

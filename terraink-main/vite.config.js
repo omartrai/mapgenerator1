@@ -273,7 +273,7 @@ function seoPlugin() {
   const PUBLIC_PATHS = [
     { path: "/", priority: "1.0", changefreq: "weekly" },
     { path: "/create", priority: "0.9", changefreq: "monthly" },
-    { path: "/collection", priority: "0.8", changefreq: "weekly" },
+    // Add "/collection" back when COLLECTION_ENABLED (src/core/config.ts) is on.
     { path: "/suivi", priority: "0.3", changefreq: "yearly" },
     { path: "/legal/cgv", priority: "0.2", changefreq: "yearly" },
     { path: "/legal/confidentialite", priority: "0.2", changefreq: "yearly" },
